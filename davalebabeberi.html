@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sneakers</title>
+<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #F7A22B;
+    --orange-hover: #FFAB00;
+    --orange-light: #FDECD1;
+    --black: #1D2025;
+    --dark-gray: #69707D;
+    --gray: #B6BCC8;
+    --light-gray: #F6F8FD;
+    --white: #FFFFFF;
+    --border: #E4E9F2;
+  }
+
+  body {
+    font-family: 'Kumbh Sans', sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  html, body { overflow-x: hidden; scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+  .phone-frame {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--white);
+    position: relative;
+  }
+
+  /*  HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .burger-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+  .burger-btn:hover { background: var(--orange-light); }
+  .burger-btn span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--black);
+    border-radius: 2px;
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cart-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    padding: 4px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .cart-btn:hover { background: var(--orange-light); }
+  .cart-btn svg { display: block; }
+
+  .cart-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--orange);
+    color: var(--white);
+    font-size: 9px;
+    font-weight: 800;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--white);
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .cart-badge.visible { opacity: 1; transform: scale(1); }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F7A22B, #e68a00);
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar:hover { border-color: var(--orange); }
+  .avatar svg { width: 22px; height: 22px; }
+
+  /*  CART DROPDOWN  */
+  .cart-dropdown {
+    position: fixed;
+    top: 70px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .cart-dropdown.open {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  .cart-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--black);
+  }
+
+  .cart-body { padding: 16px 20px 20px; min-height: 90px; }
+
+  .cart-empty {
+    text-align: center;
+    color: var(--dark-gray);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 24px 0;
+  }
+
+  .cart-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .cart-item-img {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--orange-light);
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name {
+    font-size: 13px;
+    color: var(--dark-gray);
+    line-height: 1.4;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+  .cart-item-price {
+    font-size: 13px;
+    color: var(--dark-gray);
+  }
+  .cart-item-price strong {
+    color: var(--black);
+    font-weight: 700;
+  }
+  .cart-delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+    color: var(--gray);
+    display: flex;
+  }
+  .cart-delete-btn:hover { background: #fff0f0; color: #e74c3c; }
+
+  .checkout-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--orange);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Kumbh Sans', sans-serif;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .checkout-btn:hover { background: #e8961f; }
+  .checkout-btn:active { transform: scale(0.98); }
+
+  /*  BURGER MENU  */
+
+  .burger-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .burger-overlay.open { opacity: 1; pointer-events: all; }
+
+  
+  .burger-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100%;
+    background: var(--white);
+    z-index: 400;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 24px 0;
+  }
+  /* მარცხნიდან რომ  გაიმოწიოს */
+  .burger-menu.open { transform: translateX(0); }
+
+  .burger-close {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px 20px;
+  }
+  .burger-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--dark-gray);
+    font-size: 24px;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+    display: flex;
+  }
+  .burger-close-btn:hover { color: var(--black); background: var(--light-gray); }
+
+  .burger-nav { list-style: none; }
+  .burger-nav li a {
+    display: block;
+    padding: 14px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--black);
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s, padding-left 0.2s;
+  }
+  .burger-nav li a:hover {
+    color: var(--orange);
+    background: var(--orange-light);
+    padding-left: 36px;
+  }
+
+  /*  PRODUCT SECTION  */
+  .product-wrapper { padding: 0 0 40px; }
+
+  /* MOBILE CAROUSEL  */
+  .carousel {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .carousel-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .carousel-slide {
+    flex: 0 0 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    background: var(--white);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transition: box-shadow 0.2s, transform 0.15s;
+    z-index: 20;
+  }
+  .carousel-btn:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    transform: translateY(-50%) scale(1.08);
+  }
+  .carousel-btn:active { transform: translateY(-50%) scale(0.96); }
+  .carousel-btn.prev { left: 14px; }
+  .carousel-btn.next { right: 14px; }
+  .carousel-btn svg { width: 10px; height: 16px; }
+
+  .carousel-dots {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    transition: background 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: var(--white);
+    transform: scale(1.2);
+  }
+
+  /* PRODUCT INFO */
+  .product-info { padding: 24px 24px 0; }
+
+  .brand-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .product-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--black);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .product-desc {
+    font-size: 14px;
+    color: var(--dark-gray);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .price-current {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--black);
+  }
+
+  .discount-badge {
+    background: var(--orange-light);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .price-original {
+    font-size: 14px;
+    color: var(--gray);
+    text-decoration: line-through;
+    font-weight: 600;
+    margin-left: auto;
+  }
+
+  /* რაოდნეობა */
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+
+  .qty-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--light-gray);
+    border-radius: 12px;
+    padding: 14px 20px;
+  }
+
+  .qty-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--orange);
+    border-radius: 8px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .qty-btn:hover { background: var(--orange-light); }
+  .qty-btn:active { transform: scale(0.9); }
+
+  .qty-value {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--black);
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .add-to-cart-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 17px;
+    background: var(--orange);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Kumbh Sans', sans-serif;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(247, 162, 43, 0.4);
+  }
+  .add-to-cart-btn:hover {
+    background: #e8961f;
+    box-shadow: 0 10px 30px rgba(247, 162, 43, 0.55);
+    transform: translateY(-1px);
+  }
+  .add-to-cart-btn:active { transform: scale(0.98) translateY(0); }
+
+  /* DESKTOP NAV (ტელეფონზე არ ჩანს) */
+  .desktop-nav { display: none; }
+
+  /*  DESKTOP GALLERY (ტელეფონზე არ ჩანს)  */
+  .desktop-gallery { display: none; }
+
+  /*  SNEAKER SVG PLACEHOLDER  */
+  .sneaker-img-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--black);
+    color: var(--white);
+    padding: 12px 22px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 9999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 
+     DESKTOP STYLES (≥ 900px)
+   */
+  @media (min-width: 900px) {
+
+    body { background: #f7f8fd; }
+
+    header { padding: 28px 60px; }
+
+    .burger-btn { display: none; }
+
+    /* Desktop nav links in header */
+    .desktop-nav {
+      display: flex;
+      gap: 28px;
+      margin-left: 32px;
+    }
+    .desktop-nav a {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark-gray);
+      text-decoration: none;
+      padding-bottom: 4px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .desktop-nav a:hover {
+      color: var(--black);
+      border-color: var(--orange);
+    }
+
+    .product-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 60px;
+    }
+
+    .product-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 100px;
+    }
+
+    
+    .desktop-gallery {
+      display: flex;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    
+    .thumbnail-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, opacity 0.2s;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.5);
+      border-radius: 10px;
+      transition: opacity 0.2s;
+    }
+    .thumb.active {
+      border-color: var(--orange);
+    }
+    .thumb.active::after { opacity: 0; }
+    .thumb:not(.active):hover::after { opacity: 0.2; }
+
+    
+    .main-image-wrap {
+      width: 440px;
+      height: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: zoom-in;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .main-image-wrap:hover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .main-image-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+    .main-image-wrap:hover .main-image-inner {
+      transform: scale(1.03);
+    }
+
+    
+    .carousel { display: none; }
+
+    .product-info {
+      padding: 0;
+      max-width: 480px;
+    }
+
+    .product-title {
+      font-size: 44px;
+      line-height: 1.1;
+    }
+
+    .product-desc { font-size: 16px; }
+
+    .actions {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .qty-selector {
+      width: 160px;
+      flex-shrink: 0;
+    }
+
+    .add-to-cart-btn { flex: 1; }
+
+    /* ── Desktop cart dropdown ── */
+    .cart-dropdown {
+      position: fixed;
+      top: 78px;
+      width: 360px;
+      right: 60px;
+      left: auto;
+      transform: translateY(-10px);
+    }
+    .cart-dropdown.open {
+      transform: translateY(0);
+    }
+  }
+
+  /* 
+     LIGHTBOX (desktop only)
+  */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .lightbox.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .lightbox-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    transform: scale(0.92);
+    transition: transform 0.3s ease;
+  }
+  .lightbox.open .lightbox-inner {
+    transform: scale(1);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--white);
+    transition: color 0.2s, transform 0.2s;
+    display: flex;
+    padding: 4px;
+  }
+  .lightbox-close:hover {
+    color: var(--orange);
+    transform: rotate(90deg);
+  }
+
+  .lightbox-main {
+    width: 480px;
+    height: 480px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .lightbox-main-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    background: var(--white);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.2s;
+    z-index: 10;
+  }
+  .lightbox-btn:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+    transform: translateY(-50%) scale(1.1);
+  }
+  .lightbox-btn.prev { left: -23px; }
+  .lightbox-btn.next { right: -23px; }
+  .lightbox-btn svg { width: 10px; height: 16px; }
+
+  .lightbox-thumbs {
+    display: flex;
+    gap: 20px;
+  }
+
+  .lightbox-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: border-color 0.2s;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .lightbox-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.5);
+    border-radius: 9px;
+    transition: opacity 0.2s;
+  }
+  .lightbox-thumb.active {
+    border-color: var(--white);
+  }
+  .lightbox-thumb.active::after { opacity: 0; }
+
+  /* Slide background colors */
+  .slide-bg-0 { background: linear-gradient(150deg,#F9EFE0 0%,#F7D8A0 100%); }
+  .slide-bg-1 { background: linear-gradient(150deg,#FFF5E6 0%,#FFD580 100%); }
+  .slide-bg-2 { background: linear-gradient(150deg,#F0F0F0 0%,#E8D5B7 100%); }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+
+  <!-- CART DROPDOWN -->
+  <div class="cart-dropdown" id="cartDropdown">
+    <div class="cart-header">Cart</div>
+    <div class="cart-body" id="cartBody">
+      <div class="cart-empty">Your cart is empty.</div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <button class="burger-btn" id="burgerBtn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="#" class="logo">sneakers</a>
+      <!-- Desktop nav inline -->
+      <nav class="desktop-nav">
+        <a href="#">Collections</a>
+        <a href="#">Men</a>
+        <a href="#">Women</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <button class="cart-btn" id="cartBtn" aria-label="Cart">
+        <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+          <path d="M1 1H4.63636L7.07273 12.7971C7.15586 13.2066 7.38355 13.5733 7.71595 13.8352C8.04836 14.0971 8.46468 14.2373 8.89091 14.2308H17.5455C17.9717 14.2373 18.388 14.0971 18.7204 13.8352C19.0528 13.5733 19.2805 13.2066 19.3636 12.7971L20.8182 5.07692H5.54545" stroke="#1D2025" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9.36364" cy="17.6923" r="1.30769" fill="#1D2025"/>
+          <circle cx="16.9091" cy="17.6923" r="1.30769" fill="#1D2025"/>
+        </svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <div class="avatar" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCT PAGE -->
+  <main class="product-wrapper">
+    <div class="product-content">
+
+      <!-- ── MOBILE CAROUSEL (hidden on desktop) ── -->
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="carouselTrack">
+          <div class="carousel-slide">
+            <div class="sneaker-img-placeholder slide-bg-0">
+              <svg width="260" height="200" viewBox="0 0 260 200" fill="none">
+                <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.08)"/>
+                <path d="M50 145 Q55 155 75 160 L200 160 Q220 155 215 145 Z" fill="#D4B896"/>
+                <path d="M60 145 Q65 110 100 95 L180 90 Q220 92 215 145 Z" fill="#E8DDD0"/>
+                <path d="M60 145 Q55 120 75 105 Q90 95 110 95 L100 145 Z" fill="#F0E8E0"/>
+                <rect x="105" y="96" width="85" height="38" rx="4" fill="#FAFAF8"/>
+                <line x1="110" y1="105" x2="185" y2="105" stroke="#ccc" stroke-width="1.5"/>
+                <line x1="112" y1="113" x2="183" y2="113" stroke="#ccc" stroke-width="1.5"/>
+                <line x1="114" y1="121" x2="181" y2="121" stroke="#ccc" stroke-width="1.5"/>
+                <path d="M175 90 Q210 88 215 110 L215 130 Q195 135 175 128 Z" fill="#E0D4C4"/>
+                <path d="M80 135 Q120 115 175 128" stroke="#F7A22B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M52 148 L210 148 Q218 148 215 155 L75 158 Q55 157 52 148 Z" fill="#C4A882"/>
+              </svg>
+            </div>
+          </div>
+          <div class="carousel-slide">
+            <div class="sneaker-img-placeholder slide-bg-1">
+              <svg width="260" height="200" viewBox="0 0 260 200" fill="none">
+                <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.08)"/>
+                <path d="M50 145 Q55 155 75 160 L200 160 Q220 155 215 145 Z" fill="#C49060"/>
+                <path d="M60 145 Q65 108 105 92 L185 88 Q222 90 217 145 Z" fill="#E8D0B0"/>
+                <path d="M60 145 Q53 122 72 108 Q87 95 112 92 L105 145 Z" fill="#F5E8D5"/>
+                <rect x="108" y="93" width="90" height="40" rx="5" fill="#FFFBF5"/>
+                <line x1="112" y1="103" x2="192" y2="103" stroke="#ddd" stroke-width="1.5"/>
+                <line x1="114" y1="112" x2="190" y2="112" stroke="#ddd" stroke-width="1.5"/>
+                <line x1="116" y1="121" x2="188" y2="121" stroke="#ddd" stroke-width="1.5"/>
+                <path d="M180 88 Q215 86 218 108 L217 132 Q198 136 178 129 Z" fill="#D4B890"/>
+                <path d="M78 138 Q122 118 178 130" stroke="#F7A22B" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M52 148 L212 148 Q220 148 217 156 L77 159 Q55 158 52 148 Z" fill="#A07840"/>
+              </svg>
+            </div>
+          </div>
+          <div class="carousel-slide">
+            <div class="sneaker-img-placeholder slide-bg-2">
+              <svg width="260" height="200" viewBox="0 0 260 200" fill="none">
+                <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.1)"/>
+                <path d="M48 147 Q54 157 74 162 L202 162 Q222 157 217 147 Z" fill="#B8916A"/>
+                <path d="M58 147 Q63 112 98 97 L178 93 Q218 95 215 147 Z" fill="#D9C8B0"/>
+                <path d="M58 147 Q51 124 70 110 Q85 97 110 97 L98 147 Z" fill="#EDE0CF"/>
+                <rect x="103" y="98" width="88" height="38" rx="4" fill="#F8F5F0"/>
+                <line x1="108" y1="107" x2="186" y2="107" stroke="#bbb" stroke-width="1.5"/>
+                <line x1="110" y1="116" x2="184" y2="116" stroke="#bbb" stroke-width="1.5"/>
+                <line x1="112" y1="125" x2="182" y2="125" stroke="#bbb" stroke-width="1.5"/>
+                <path d="M176 93 Q212 91 215 113 L214 133 Q195 137 175 130 Z" fill="#C8AA88"/>
+                <path d="M76 140 Q118 120 176 131" stroke="#E8961F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <path d="M50 150 L210 150 Q219 150 215 158 L74 161 Q53 160 50 150 Z" fill="#906030"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button class="carousel-btn prev" id="prevBtn" aria-label="Previous">
+          <svg viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="#1D2025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="carousel-btn next" id="nextBtn" aria-label="Next">
+          <svg viewBox="0 0 10 16" fill="none"><path d="M1 1L8 8L1 15" stroke="#1D2025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="carousel-dots" id="carouselDots">
+          <div class="dot active" data-idx="0"></div>
+          <div class="dot" data-idx="1"></div>
+          <div class="dot" data-idx="2"></div>
+        </div>
+      </div>
+
+      <!-- ── DESKTOP GALLERY (hidden on mobile via CSS) ── -->
+      <div class="desktop-gallery">
+        <!-- Thumbnail strip -->
+        <div class="thumbnail-strip" id="thumbStrip">
+          <div class="thumb active slide-bg-0" data-idx="0">
+            <svg width="80" height="80" viewBox="0 0 260 200" fill="none" preserveAspectRatio="xMidYMid meet">
+              <path d="M60 145 Q65 110 100 95 L180 90 Q220 92 215 145 Z" fill="#E8DDD0"/>
+              <path d="M80 135 Q120 115 175 128" stroke="#F7A22B" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="thumb slide-bg-1" data-idx="1">
+            <svg width="80" height="80" viewBox="0 0 260 200" fill="none" preserveAspectRatio="xMidYMid meet">
+              <path d="M60 145 Q65 108 105 92 L185 88 Q222 90 217 145 Z" fill="#E8D0B0"/>
+              <path d="M78 138 Q122 118 178 130" stroke="#F7A22B" stroke-width="7" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="thumb slide-bg-2" data-idx="2">
+            <svg width="80" height="80" viewBox="0 0 260 200" fill="none" preserveAspectRatio="xMidYMid meet">
+              <path d="M58 147 Q63 112 98 97 L178 93 Q218 95 215 147 Z" fill="#D9C8B0"/>
+              <path d="M76 140 Q118 120 176 131" stroke="#E8961F" stroke-width="7" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Main large image — click opens lightbox -->
+        <div class="main-image-wrap" id="mainImageWrap" title="Click to zoom">
+          <div class="main-image-inner slide-bg-0" id="mainImageInner">
+            <!-- rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT INFO -->
+      <div class="product-info">
+        <p class="brand-label">Sneaker Company</p>
+        <h1 class="product-title">Fall Limited Edition<br>Sneakers</h1>
+        <p class="product-desc">
+          These low-profile sneakers are your perfect casual wear companion. Featuring a durable rubber outer sole, they'll withstand everything the weather can offer.
+        </p>
+
+        <div class="price-row">
+          <span class="price-current">$125.00</span>
+          <span class="discount-badge">50%</span>
+          <span class="price-original">$250.00</span>
+        </div>
+
+        <div class="actions">
+          <div class="qty-selector">
+            <button class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">
+              <svg width="14" height="4" viewBox="0 0 14 4"><path d="M1 2H13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </button>
+            <span class="qty-value" id="qtyValue">0</span>
+            <button class="qty-btn" id="qtyPlus" aria-label="Increase quantity">
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <button class="add-to-cart-btn" id="addToCartBtn">
+            <svg width="18" height="18" viewBox="0 0 22 20" fill="none">
+              <path d="M1 1H4.63636L7.07273 12.7971C7.15586 13.2066 7.38355 13.5733 7.71595 13.8352C8.04836 14.0971 8.46468 14.2373 8.89091 14.2308H17.5455C17.9717 14.2373 18.388 14.0971 18.7204 13.8352C19.0528 13.5733 19.2805 13.2066 19.3636 12.7971L20.8182 5.07692H5.54545" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="9.36364" cy="17.6923" r="1.30769" fill="white"/>
+              <circle cx="16.9091" cy="17.6923" r="1.30769" fill="white"/>
+            </svg>
+            Add to cart
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── BURGER OVERLAY + MENU (mobile) ── -->
+  <div class="burger-overlay" id="burgerOverlay"></div>
+  <nav class="burger-menu" id="burgerMenu">
+    <div class="burger-close">
+      <button class="burger-close-btn" id="burgerClose" aria-label="Close menu">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 1L15 15M15 1L1 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <ul class="burger-nav">
+      <li><a href="#">Collections</a></li>
+      <li><a href="#">Men</a></li>
+      <li><a href="#">Women</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── LIGHTBOX (desktop) ── -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M1 1L19 19M19 1L1 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="lightbox-main">
+        <div class="lightbox-main-inner slide-bg-0" id="lightboxMainInner">
+          <!-- rendered by JS -->
+        </div>
+        <button class="lightbox-btn prev" id="lightboxPrev" aria-label="Previous">
+          <svg viewBox="0 0 10 16" fill="none"><path d="M9 1L2 8L9 15" stroke="#1D2025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="lightbox-btn next" id="lightboxNext" aria-label="Next">
+          <svg viewBox="0 0 10 16" fill="none"><path d="M1 1L8 8L1 15" stroke="#1D2025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="lightbox-thumbs" id="lightboxThumbs">
+        <div class="lightbox-thumb active slide-bg-0" data-idx="0"></div>
+        <div class="lightbox-thumb slide-bg-1" data-idx="1"></div>
+        <div class="lightbox-thumb slide-bg-2" data-idx="2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+  //  SVG CONTENT PER SLIDE 
+  const SLIDES = [
+    {
+      bg: 'slide-bg-0',
+      svg: `<svg width="340" height="260" viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.08)"/>
+        <path d="M50 145 Q55 155 75 160 L200 160 Q220 155 215 145 Z" fill="#D4B896"/>
+        <path d="M60 145 Q65 110 100 95 L180 90 Q220 92 215 145 Z" fill="#E8DDD0"/>
+        <path d="M60 145 Q55 120 75 105 Q90 95 110 95 L100 145 Z" fill="#F0E8E0"/>
+        <rect x="105" y="96" width="85" height="38" rx="4" fill="#FAFAF8"/>
+        <line x1="110" y1="105" x2="185" y2="105" stroke="#ccc" stroke-width="1.5"/>
+        <line x1="112" y1="113" x2="183" y2="113" stroke="#ccc" stroke-width="1.5"/>
+        <line x1="114" y1="121" x2="181" y2="121" stroke="#ccc" stroke-width="1.5"/>
+        <path d="M175 90 Q210 88 215 110 L215 130 Q195 135 175 128 Z" fill="#E0D4C4"/>
+        <path d="M80 135 Q120 115 175 128" stroke="#F7A22B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M52 148 L210 148 Q218 148 215 155 L75 158 Q55 157 52 148 Z" fill="#C4A882"/>
+      </svg>`
+    },
+    {
+      bg: 'slide-bg-1',
+      svg: `<svg width="340" height="260" viewBox="0 0 260 200" fill="none">
+        <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.08)"/>
+        <path d="M50 145 Q55 155 75 160 L200 160 Q220 155 215 145 Z" fill="#C49060"/>
+        <path d="M60 145 Q65 108 105 92 L185 88 Q222 90 217 145 Z" fill="#E8D0B0"/>
+        <path d="M60 145 Q53 122 72 108 Q87 95 112 92 L105 145 Z" fill="#F5E8D5"/>
+        <rect x="108" y="93" width="90" height="40" rx="5" fill="#FFFBF5"/>
+        <line x1="112" y1="103" x2="192" y2="103" stroke="#ddd" stroke-width="1.5"/>
+        <line x1="114" y1="112" x2="190" y2="112" stroke="#ddd" stroke-width="1.5"/>
+        <line x1="116" y1="121" x2="188" y2="121" stroke="#ddd" stroke-width="1.5"/>
+        <path d="M180 88 Q215 86 218 108 L217 132 Q198 136 178 129 Z" fill="#D4B890"/>
+        <path d="M78 138 Q122 118 178 130" stroke="#F7A22B" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M52 148 L212 148 Q220 148 217 156 L77 159 Q55 158 52 148 Z" fill="#A07840"/>
+      </svg>`
+    },
+    {
+      bg: 'slide-bg-2',
+      svg: `<svg width="340" height="260" viewBox="0 0 260 200" fill="none">
+        <ellipse cx="130" cy="170" rx="95" ry="14" fill="rgba(0,0,0,0.1)"/>
+        <path d="M48 147 Q54 157 74 162 L202 162 Q222 157 217 147 Z" fill="#B8916A"/>
+        <path d="M58 147 Q63 112 98 97 L178 93 Q218 95 215 147 Z" fill="#D9C8B0"/>
+        <path d="M58 147 Q51 124 70 110 Q85 97 110 97 L98 147 Z" fill="#EDE0CF"/>
+        <rect x="103" y="98" width="88" height="38" rx="4" fill="#F8F5F0"/>
+        <line x1="108" y1="107" x2="186" y2="107" stroke="#bbb" stroke-width="1.5"/>
+        <line x1="110" y1="116" x2="184" y2="116" stroke="#bbb" stroke-width="1.5"/>
+        <line x1="112" y1="125" x2="182" y2="125" stroke="#bbb" stroke-width="1.5"/>
+        <path d="M176 93 Q212 91 215 113 L214 133 Q195 137 175 130 Z" fill="#C8AA88"/>
+        <path d="M76 140 Q118 120 176 131" stroke="#E8961F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <path d="M50 150 L210 150 Q219 150 215 158 L74 161 Q53 160 50 150 Z" fill="#906030"/>
+      </svg>`
+    }
+  ];
+
+  const TOTAL = SLIDES.length;
+  const PRODUCT = { name: "Fall Limited Edition Sneakers", price: 125.00 };
+
+  //  STATE 
+  let qty = 0;
+  let cartQty = 0;
+  let cartItems = [];
+  let mobileSlide = 0;
+  let desktopSlide = 0;
+  let lightboxSlide = 0;
+
+  //  ELEMENTS 
+  const qtyValueEl      = document.getElementById('qtyValue');
+  const qtyMinus        = document.getElementById('qtyMinus');
+  const qtyPlus         = document.getElementById('qtyPlus');
+  const addBtn          = document.getElementById('addToCartBtn');
+  const cartBadge       = document.getElementById('cartBadge');
+  const cartBtn         = document.getElementById('cartBtn');
+  const cartDrop        = document.getElementById('cartDropdown');
+  const cartBody        = document.getElementById('cartBody');
+  const burgerBtn       = document.getElementById('burgerBtn');
+  const burgerMenu      = document.getElementById('burgerMenu');
+  const burgerOv        = document.getElementById('burgerOverlay');
+  const burgerClose     = document.getElementById('burgerClose');
+  const mobileTrack     = document.getElementById('carouselTrack');
+  const mobileDots      = document.querySelectorAll('.dot');
+  const toast           = document.getElementById('toast');
+  const mainImageWrap   = document.getElementById('mainImageWrap');
+  const mainImageInner  = document.getElementById('mainImageInner');
+  const thumbStrip      = document.getElementById('thumbStrip');
+  const lightbox        = document.getElementById('lightbox');
+  const lightboxClose   = document.getElementById('lightboxClose');
+  const lightboxPrev    = document.getElementById('lightboxPrev');
+  const lightboxNext    = document.getElementById('lightboxNext');
+  const lightboxMain    = document.getElementById('lightboxMainInner');
+  const lightboxThumbs  = document.getElementById('lightboxThumbs');
+
+  //  INIT DESKTOP MAIN IMAGE 
+  function renderDesktopMain(idx) {
+    mainImageInner.className = 'main-image-inner ' + SLIDES[idx].bg;
+    mainImageInner.innerHTML = SLIDES[idx].svg;
+    document.querySelectorAll('#thumbStrip .thumb').forEach((t, i) => {
+      t.classList.toggle('active', i === idx);
+    });
+    desktopSlide = idx;
+  }
+
+  function renderLightboxMain(idx) {
+    lightboxMain.className = 'lightbox-main-inner ' + SLIDES[idx].bg;
+    lightboxMain.innerHTML = SLIDES[idx].svg;
+    document.querySelectorAll('#lightboxThumbs .lightbox-thumb').forEach((t, i) => {
+      t.classList.toggle('active', i === idx);
+    });
+    lightboxSlide = idx;
+  }
+
+  renderDesktopMain(0);
+  renderLightboxMain(0);
+
+  // DESKTOP THUMBNAILS 
+  document.querySelectorAll('#thumbStrip .thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      const idx = parseInt(thumb.dataset.idx);
+      renderDesktopMain(idx);
+    });
+  });
+
+  // LIGHTBOX: open on main image click 
+  mainImageWrap.addEventListener('click', () => {
+    renderLightboxMain(desktopSlide);
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+
+  //  LIGHTBOX: close
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+    if (lightbox.classList.contains('open')) {
+      if (e.key === 'ArrowLeft') goLightbox(lightboxSlide - 1);
+      if (e.key === 'ArrowRight') goLightbox(lightboxSlide + 1);
+    }
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // LIGHTBOX: navigation 
+  lightboxPrev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goLightbox(lightboxSlide - 1);
+  });
+  lightboxNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goLightbox(lightboxSlide + 1);
+  });
+  document.querySelectorAll('#lightboxThumbs .lightbox-thumb').forEach(t => {
+    t.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goLightbox(parseInt(t.dataset.idx));
+    });
+  });
+
+  function goLightbox(idx) {
+    const next = (idx + TOTAL) % TOTAL;
+    renderLightboxMain(next);
+    // also sync desktop main
+    renderDesktopMain(next);
+  }
+
+  //  MOBILE CAROUSEL 
+  function goMobileSlide(idx) {
+    mobileSlide = (idx + TOTAL) % TOTAL;
+    mobileTrack.style.transform = `translateX(-${mobileSlide * 100}%)`;
+    mobileDots.forEach((d, i) => d.classList.toggle('active', i === mobileSlide));
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goMobileSlide(mobileSlide - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goMobileSlide(mobileSlide + 1));
+  mobileDots.forEach(d => d.addEventListener('click', () => goMobileSlide(parseInt(d.dataset.idx))));
+
+  // Touch swipe on mobile carousel
+  let touchStartX = 0;
+  mobileTrack.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  mobileTrack.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) goMobileSlide(diff > 0 ? mobileSlide + 1 : mobileSlide - 1);
+  });
+
+  // QUANTITY 
+  qtyMinus.addEventListener('click', () => {
+    if (qty > 0) { qty--; qtyValueEl.textContent = qty; }
+  });
+  qtyPlus.addEventListener('click', () => {
+    qty++; qtyValueEl.textContent = qty;
+  });
+
+  //  ADD TO CART 
+  addBtn.addEventListener('click', () => {
+    if (qty === 0) { showToast('Select a quantity first'); return; }
+    const existing = cartItems.find(i => i.name === PRODUCT.name);
+    if (existing) existing.qty += qty;
+    else cartItems.push({ name: PRODUCT.name, price: PRODUCT.price, qty });
+    cartQty += qty;
+    qty = 0;
+    qtyValueEl.textContent = '0';
+    updateCartUI();
+    showToast('Added to cart!');
+  });
+
+  // CART UI 
+  function updateCartUI() {
+    cartBadge.textContent = cartQty;
+    cartBadge.classList.toggle('visible', cartQty > 0);
+
+    if (cartItems.length === 0) {
+      cartBody.innerHTML = `<div class="cart-empty">Your cart is empty.</div>`;
+      return;
+    }
+
+    let html = '';
+    cartItems.forEach((item, idx) => {
+      const total = (item.price * item.qty).toFixed(2);
+      const shortName = item.name.length > 22 ? item.name.slice(0, 22) + '...' : item.name;
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-img" style="background:linear-gradient(150deg,#F9EFE0 0%,#F7D8A0 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;">
+            <svg width="52" height="52" viewBox="30 80 200 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 145 Q55 155 75 160 L200 160 Q220 155 215 145 Z" fill="#D4B896"/>
+              <path d="M60 145 Q65 110 100 95 L180 90 Q220 92 215 145 Z" fill="#E8DDD0"/>
+              <path d="M60 145 Q55 120 75 105 Q90 95 110 95 L100 145 Z" fill="#F0E8E0"/>
+              <rect x="105" y="96" width="85" height="38" rx="4" fill="#FAFAF8"/>
+              <path d="M175 90 Q210 88 215 110 L215 130 Q195 135 175 128 Z" fill="#E0D4C4"/>
+              <path d="M80 135 Q120 115 175 128" stroke="#F7A22B" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M52 148 L210 148 Q218 148 215 155 L75 158 Q55 157 52 148 Z" fill="#C4A882"/>
+            </svg>
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${shortName}</div>
+            <div class="cart-item-price">$${item.price.toFixed(2)} × ${item.qty} &nbsp;<strong>$${total}</strong></div>
+          </div>
+          <button class="cart-delete-btn" data-idx="${idx}" aria-label="Remove item">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="none">
+              <path d="M1 4H13M5 4V2H9V4M2 4L3 14H11L12 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>`;
+    });
+    html += `<button class="checkout-btn">Checkout</button>`;
+    cartBody.innerHTML = html;
+
+    cartBody.querySelectorAll('.cart-delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const i = parseInt(btn.dataset.idx);
+        cartQty -= cartItems[i].qty;
+        cartItems.splice(i, 1);
+        updateCartUI();
+      });
+    });
+  }
+
+  // CART DROPDOWN TOGGLE 
+  cartBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cartDrop.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!cartDrop.contains(e.target) && !cartBtn.contains(e.target)) {
+      cartDrop.classList.remove('open');
+    }
+  });
+
+  // BURGER MENU 
+  
+  burgerBtn.addEventListener('click', () => {
+    burgerMenu.classList.add('open');
+    burgerOv.classList.add('open');
+  });
+  function closeBurger() {
+    burgerMenu.classList.remove('open');
+    burgerOv.classList.remove('open');
+  }
+  burgerClose.addEventListener('click', closeBurger);
+  burgerOv.addEventListener('click', closeBurger);
+  document.querySelectorAll('.burger-nav a').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); closeBurger(); });
+  });
+
+  //  TOAST 
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>
